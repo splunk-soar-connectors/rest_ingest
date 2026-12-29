@@ -19,7 +19,6 @@ import sys
 
 from parse import parse
 
-
 ARTIFACT_LABEL_ALERT = "Alert"
 ARTIFACT_LABEL_ANALYSIS = "Analysis"
 _SEVERITY_MAP = {

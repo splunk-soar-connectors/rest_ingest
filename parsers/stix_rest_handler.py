@@ -24,7 +24,6 @@ import libtaxii as lt
 from jsonpath_rw import parse as jp_parse
 from stix.core import STIXPackage
 
-
 logger = logging.getLogger(__name__)
 
 
