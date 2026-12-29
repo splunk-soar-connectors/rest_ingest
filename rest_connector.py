@@ -63,7 +63,9 @@ def _get_creds_from_request(request):
     http_auth = request.META.get("HTTP_AUTHORIZATION", "")
 
     if http_auth.startswith(prefix):
-        creds = base64.b64decode(http_auth[len(prefix) :]).decode()  # decode and convert to a string
+        creds = base64.b64decode(
+            http_auth[len(prefix) :]
+        ).decode()  # decode and convert to a string
 
         # Raises a ValueError if basic auth holds a token
         try:
@@ -109,7 +111,10 @@ def handle_request(request, path_parts):
 
     asset_name = path_parts.pop(0)
     response = _call_phantom_rest_api(
-        request, "asset", "get", params={"_filter_name": _quote_wrap(asset_name), "_filter_disabled": _quote_wrap(False)}
+        request,
+        "asset",
+        "get",
+        params={"_filter_name": _quote_wrap(asset_name), "_filter_disabled": _quote_wrap(False)},
     )
     response_json = response.json()
     if int(response_json.get("count", 0)) == 0:
@@ -143,23 +148,34 @@ def handle_request(request, path_parts):
                 handler_function = getattr(mod, HANDLER_NAME)
 
         if not handler_function:
-            return HttpResponse('Asset "{}" has no attached parse handler'.format(asset_name), status=400)  # nosemgrep
+            # nosemgrep: python.django.security.audit.xss.direct-use-of-httpresponse.direct-use-of-httpresponse
+            return HttpResponse(
+                'Asset "{}" has no attached parse handler'.format(asset_name), status=400
+            )
 
         result = handler_function(request)
 
         if isinstance(result, str):
             # Error condition
-            return HttpResponse('Parse script returned an error "{0}"'.format(result), status=400)  # nosemgrep
+            # nosemgrep: python.django.security.audit.xss.direct-use-of-httpresponse.direct-use-of-httpresponse
+            return HttpResponse('Parse script returned an error "{0}"'.format(result), status=400)
 
         if not hasattr(result, "__iter__"):
-            return HttpResponse('Parse script returned an invalid response of type "{}"'.format(type(result)), status=400)  # nosemgrep
+            # nosemgrep: python.django.security.audit.xss.direct-use-of-httpresponse.direct-use-of-httpresponse
+            return HttpResponse(
+                'Parse script returned an invalid response of type "{}"'.format(type(result)),
+                status=400,
+            )
 
         messages = []
 
         for r in result:
             if not hasattr(r, "get"):
                 return HttpResponse(  # nosemgrep
-                    'Parse script returned an invalid response containing a(n) "{}" object'.format(type(r)), status=400
+                    'Parse script returned an invalid response containing a(n) "{}" object'.format(
+                        type(r)
+                    ),
+                    status=400,
                 )
 
             container = r.get("container")
@@ -171,12 +187,16 @@ def handle_request(request, path_parts):
                 container["ingest_app_id"] = connector_id
 
                 if not container.get("label"):
-                    container["label"] = asset["configuration"].get("ingest", {}).get("container_label", "")
+                    container["label"] = (
+                        asset["configuration"].get("ingest", {}).get("container_label", "")
+                    )
 
                 response = _call_phantom_rest_api(request, "container", "post", json=container)
                 response_json = response.json()
 
-                if response_json.get("success", False) is False and response_json.get("message", "").startswith("duplicate"):
+                if response_json.get("success", False) is False and response_json.get(
+                    "message", ""
+                ).startswith("duplicate"):
                     return HttpResponse(
                         "A container already exists for this asset and source data identifier; refusing duplicate ingestion",
                         status=409,
@@ -185,7 +205,10 @@ def handle_request(request, path_parts):
                 container_id = response_json.get("id")
                 if not container_id:
                     return HttpResponse(  # nosemgrep
-                        "Unknown error when inserting container, no resulting container id. Response: {}".format(response_json), status=400
+                        "Unknown error when inserting container, no resulting container id. Response: {}".format(
+                            response_json
+                        ),
+                        status=400,
                     )
 
                 response_json["document"] = "container"
@@ -219,7 +242,13 @@ def handle_request(request, path_parts):
                         messages.append(response_json)
 
                     else:
-                        return HttpResponse("Unknown error when inserting artifact. Response: {}".format(response_json), status=400)  # nosemgrep
+                        # nosemgrep: python.django.security.audit.xss.direct-use-of-httpresponse.direct-use-of-httpresponse
+                        return HttpResponse(
+                            "Unknown error when inserting artifact. Response: {}".format(
+                                response_json
+                            ),
+                            status=400,
+                        )
 
         return JsonResponse({"success": True, "messages": messages})
 

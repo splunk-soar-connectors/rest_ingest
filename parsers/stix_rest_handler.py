@@ -334,7 +334,9 @@ def parse_file_obj_type(prop, obs_json):
 
     if hashes:
         for curr_hash in hashes:
-            hash_added |= bool(parse_hash_object(curr_hash, obs_json, file_name, file_size, file_path))
+            hash_added |= bool(
+                parse_hash_object(curr_hash, obs_json, file_name, file_size, file_path)
+            )
 
         if hash_added:
             # FileHash added, no need to add anymore properties
@@ -822,7 +824,9 @@ def parse_stix(xml_file_object, base_connector=None):
     try:
         stix_pkg = STIXPackage.from_xml(xml_file_object)
     except Exception as e:
-        message = "Possibly invalid stix or taxii xml. Error: {}".format(getattr(e, "message", str(e)))
+        message = "Possibly invalid stix or taxii xml. Error: {}".format(
+            getattr(e, "message", str(e))
+        )
         if base_connector:
             base_connector.debug_print(message)
         return message
@@ -909,7 +913,9 @@ def get_artifacts_from_observable(obs_id, observables, label, visited=None):
 
     if "observable_idrefs" in observable:
         for observable_idref in observable["observable_idrefs"]:
-            obs_artifacts = get_artifacts_from_observable(observable_idref, observables, label, visited)
+            obs_artifacts = get_artifacts_from_observable(
+                observable_idref, observables, label, visited
+            )
             observable_artifacts.extend(obs_artifacts)
 
     if "properties" in observable:
@@ -961,7 +967,16 @@ def create_container_from_package(package, observables, base_connector):
 
     artifacts = []
 
-    constructs = ["campaigns", "coas", "exploit_targets", "threat_actors", "related_packages", "indicators", "reports", "ttps"]
+    constructs = [
+        "campaigns",
+        "coas",
+        "exploit_targets",
+        "threat_actors",
+        "related_packages",
+        "indicators",
+        "reports",
+        "ttps",
+    ]
 
     for construct in constructs:
         create_artifacts_from_construct(package, construct, observables, artifacts)
@@ -975,12 +990,16 @@ def create_container_from_package(package, observables, base_connector):
         # Create a container from the package itself
         if "observable_idrefs" in package:
             for observable_idref in package["observable_idrefs"]:
-                obs_arts = get_artifacts_from_observable(observable_idref, observables, "observable")
+                obs_arts = get_artifacts_from_observable(
+                    observable_idref, observables, "observable"
+                )
                 artifacts.extend(obs_arts)
 
         if "observables" in package:
             for observable_idref in package["observables"]:
-                obs_arts = get_artifacts_from_observable(observable_idref, observables, "observable")
+                obs_arts = get_artifacts_from_observable(
+                    observable_idref, observables, "observable"
+                )
                 artifacts.extend(obs_arts)
 
     if artifacts:
@@ -1021,7 +1040,9 @@ def parse_packages(packages, base_connector):
         base_connector.send_progress(" ")
 
     if base_connector:
-        base_connector.save_progress(f"Creating Containers and Artifacts from {len(packages)} packages")
+        base_connector.save_progress(
+            f"Creating Containers and Artifacts from {len(packages)} packages"
+        )
 
     # Now look at each of the package
     for j, package in enumerate(packages):

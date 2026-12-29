@@ -241,7 +241,9 @@ def parse_json(input_json):
     try:
         fe_json = json.loads(input_json)
     except Exception as e:
-        return "Unable to parse input json file, possibly incorrect format. Parse Error: {}".format(getattr(e, "message", str(e)))
+        return "Unable to parse input json file, possibly incorrect format. Parse Error: {}".format(
+            getattr(e, "message", str(e))
+        )
 
     alerts = fe_json.get("alert")
 
