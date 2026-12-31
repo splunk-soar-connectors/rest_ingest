@@ -77,9 +77,8 @@ def set_url(http_header, cef):
 
     if url:
         host = headers.get("Host")
-        if url.startswith("http") is False:
-            if host:
-                url = f"http://{host}{url}"
+        if url.startswith("http") is False and host:
+            url = f"http://{host}{url}"
 
         cef["requestURL"] = url
 
@@ -111,9 +110,8 @@ def parse_alert(alert, result, artifact_common):
     container.update(_container_common)
     container["name"] = alert.get("@name", alert.get("name"))
 
-    if "@id" not in alert:
-        if "id" not in alert:
-            raise TypeError("id key not found in alert")
+    if "@id" not in alert and "id" not in alert:
+        raise TypeError("id key not found in alert")
 
     container["source_data_identifier"] = alert.get("@id", alert.get("id"))
     container["data"] = alert

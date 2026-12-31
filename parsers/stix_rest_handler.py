@@ -113,19 +113,18 @@ def parse_domain_obj_type(prop, obs_json):
         artifact["cef"] = cef
         # append to the properties
         obs_json["properties"].append(artifact)
-    elif isinstance(value, dict):
-        if "value" in value:
-            value = value["value"]
-            value = get_list(value)  # convert to list, removes requirement for if else
-            for addr in value:
-                cef = dict()
-                artifact = dict()
-                cef["destinationDnsDomain"] = addr
-                # so this artifact needs to be added
-                artifact["name"] = "Domain Object"
-                artifact["cef"] = cef
-                # append to the properties
-                obs_json["properties"].append(artifact)
+    elif isinstance(value, dict) and "value" in value:
+        value = value["value"]
+        value = get_list(value)  # convert to list, removes requirement for if else
+        for addr in value:
+            cef = dict()
+            artifact = dict()
+            cef["destinationDnsDomain"] = addr
+            # so this artifact needs to be added
+            artifact["name"] = "Domain Object"
+            artifact["cef"] = cef
+            # append to the properties
+            obs_json["properties"].append(artifact)
 
     return
 
@@ -159,26 +158,25 @@ def parse_hash_object(file_hash, obs_json, file_name=None, file_size=None, file_
         # append to the properties
         obs_json["properties"].append(artifact)
         return True
-    elif isinstance(hash_value, dict):
-        if "value" in hash_value:
-            value = hash_value["value"]
-            value = get_list(value)  # convert to list, removes requirement for if else
-            for curr_hash in value:
-                cef = dict()
-                artifact = dict()
-                cef["fileHash"] = curr_hash
-                if file_name:
-                    cef["fileName"] = file_name
-                if file_size:
-                    cef["fileSize"] = file_size
-                if file_path:
-                    cef["filePath"] = file_path
-                # so this artifact needs to be added
-                artifact["name"] = "File Object"
-                artifact["cef"] = cef
-                # append to the properties
-                obs_json["properties"].append(artifact)
-                ret_val = True
+    elif isinstance(hash_value, dict) and "value" in hash_value:
+        value = hash_value["value"]
+        value = get_list(value)  # convert to list, removes requirement for if else
+        for curr_hash in value:
+            cef = dict()
+            artifact = dict()
+            cef["fileHash"] = curr_hash
+            if file_name:
+                cef["fileName"] = file_name
+            if file_size:
+                cef["fileSize"] = file_size
+            if file_path:
+                cef["filePath"] = file_path
+            # so this artifact needs to be added
+            artifact["name"] = "File Object"
+            artifact["cef"] = cef
+            # append to the properties
+            obs_json["properties"].append(artifact)
+            ret_val = True
 
     return ret_val
 
@@ -520,9 +518,8 @@ def parse_uri_obj_type(prop, obs_json):
 def parse_sock_obj_type(prop, obs_json):
     ip_addr = prop.get("ip_address")
 
-    if ip_addr:
-        if ip_addr["xsi:type"] == "AddressObjectType":
-            parse_address_obj_type(ip_addr, obs_json)
+    if ip_addr and ip_addr["xsi:type"] == "AddressObjectType":
+        parse_address_obj_type(ip_addr, obs_json)
 
     return
 
@@ -530,9 +527,8 @@ def parse_sock_obj_type(prop, obs_json):
 def parse_net_conn_obj_type(prop, obs_json):
     dest_sock_addr = prop.get("destination_socket_address")
 
-    if dest_sock_addr:
-        if dest_sock_addr["xsi:type"] == "SocketAddressObjectType":
-            parse_sock_obj_type(dest_sock_addr, obs_json)
+    if dest_sock_addr and dest_sock_addr["xsi:type"] == "SocketAddressObjectType":
+        parse_sock_obj_type(dest_sock_addr, obs_json)
 
     return
 
