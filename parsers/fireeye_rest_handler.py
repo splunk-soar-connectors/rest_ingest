@@ -1,5 +1,5 @@
 # !/bin/env python
-# File: fireeye_rest_handler.py
+# This source file is fireeye_rest_handler.py.
 #
 # Copyright (c) 2016-2026 Splunk Inc.
 #
@@ -268,7 +268,6 @@ def handle_request(request):
 if __name__ == "__main__":
     with open(sys.argv[1]) as f:
         result = parse_json(str(f.read()))
-        # import pprint;pprint.pprint(result)
         print(json.dumps(result))
 
     sys.exit(0)

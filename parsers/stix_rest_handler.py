@@ -1,5 +1,5 @@
 # !/usr/bin/env python2.7
-# File: stix_rest_handler.py
+# This source file is stix_rest_handler.py.
 #
 # Copyright (c) 2016-2026 Splunk Inc.
 #
@@ -83,10 +83,6 @@ def handle_request(f):
         results = parse_packages(packages, None)
     else:
         results = parse_taxii_message(taxii_msg, None)
-
-    # import pprint;pprint.pprint(results)
-    # with open('/tmp/taxii-parsed.json', 'w') as f:
-    #     f.write(json.dumps(results, indent=' ' * 4))
 
     return process_results(results)
 
@@ -599,9 +595,6 @@ def parse_indicator(indicator, package):
     package["indicators"][indicator_id] = indicator_json
     indicator_dict = indicator.to_dict()
 
-    # with open("indicator.json", "w") as f:
-    #     f.write()
-
     indicator_json["title"] = indicator_dict.get("title")
     indicator_json["description"] = indicator_dict.get("description")
 
@@ -944,13 +937,6 @@ def create_artifacts_from_construct(package, name, observables, artifacts):
             construct_artifacts.extend(obs_artifacts)
 
         if construct_artifacts:
-            # container = {}
-            # if (not curr_construct.get('title')):
-            #     container['name'] = construct
-            # else:
-            #     container['name'] = curr_construct['title']
-            # container['source_data_identifier'] = construct
-            # container['data'] = curr_construct['input_data']
             artifacts.extend(construct_artifacts)
 
     return
@@ -1080,7 +1066,6 @@ def parse_taxii_message(taxii_message, base_connector=None):
         package = parse_stix(cstrio, base_connector)
 
         if package:
-            # print (json.dumps(package, indent=' ' * 4))
             packages.append(package)
 
     return parse_packages(packages, base_connector)
