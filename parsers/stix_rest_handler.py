@@ -70,7 +70,7 @@ def handle_request(f):
     # first try to parse it as a taxii message
     try:
         taxii_msg = lt.tm11.get_message_from_xml(cstrio.read())
-    except:
+    except BaseException:
         # Now as a a stix document
         cstrio.seek(0)
         package = parse_stix(cstrio)
@@ -237,7 +237,7 @@ def parse_email_address(email_object, email_type, prop, obs_json):
     try:
         for artifact in artifacts:
             artifact["cef"]["cs1Label"] = cef_label
-    except:
+    except BaseException:
         pass
 
     return
@@ -266,7 +266,7 @@ def parse_email_obj_type(prop, obs_json):
         try:
             for artifact in artifacts:
                 artifact["cef"]["cs3Label"] = "subject"
-        except:
+        except BaseException:
             pass
 
     return
@@ -1028,7 +1028,7 @@ def parse_packages(packages, base_connector):
     for match in matches:
         try:
             all_observables.update(match.value)
-        except:
+        except BaseException:
             raise
 
     if base_connector:
